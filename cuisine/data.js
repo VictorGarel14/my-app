@@ -56,6 +56,7 @@ window.ING = {
   concombre:{n:"Concombre",r:"Fruits & légumes",u:"pc",p:0.9},
   avocat:{n:"Avocat",r:"Fruits & légumes",u:"pc",p:1.2},
   oignon:{n:"Oignon",r:"Fruits & légumes",u:"g",p:2.0},
+vinmm:{n:"Vinaigrette miel-moutarde",r:"Épicerie",u:"g",p:0.8},
   champi:{n:"Champignons de Paris",r:"Fruits & légumes",u:"g",p:5.0},
   salade:{n:"Salade",r:"Fruits & légumes",u:"pc",p:1.2},
   butternut:{n:"Butternut",r:"Fruits & légumes",u:"g",p:2.5},
@@ -223,8 +224,8 @@ window.CREATORS=[["@soufiane.haloui","Repas high protein"],["@flavietaste","Dess
 (function(){var T={ap_mealprep:"Mixe soja, lait de coco et beurre de cacahuète au shaker : sauce lisse en 10 secondes.",smoothie:"Mets lait, skyr, banane et fruits rouges dans le shaker électrique : 20 secondes et c'est lisse.",overnight:"Mixe le lait et le skyr au shaker avant de verser sur l'avoine : texture plus crémeuse.",ap_oats:"Mélange le skyr avec ta protéine chocolat au shaker : pas de grumeaux.",sh_pommes:"Si tu utilises de la protéine en poudre, mixe-la au shaker avec un peu de lait avant de l'ajouter au yaourt.",sh_bouchees:"Fais la pâte (avoine, œuf, lait, fromage blanc) directement au shaker électrique.",pancakes:"Mixe œufs, banane et avoine au shaker électrique : pâte prête en 30 secondes."};window.RECIPES.forEach(function(r){if(T[r.id])r.sk=T[r.id]})})();
 
 // Repas pris à l'extérieur (pas dans la liste de courses) : salade du midi les jours de bureau
-window.RECIPES.push({id:"ext_salade",t:"ext",n:"Salade du midi (achetée)",m:0,k:560,P:35,G:59,L:18,tags:[],
- i:[["riz",50],["tomate",80],["chou",60],["poulet",100],["oignon",20]],
+window.RECIPES.push({id:"ext_salade",t:"ext",n:"Salade du midi (achetée)",m:0,k:496,P:34,G:59,L:13,tags:[],
+ i:[["riz",60],["tomate",80],["chou",60],["poulet",120],["oignon",20],["vinmm",30]],
  desc:"Riz basmati, tomates, chou rouge, poulet épicé et poulet nature, oignon rouge, vinaigrette miel-moutarde. Ici Salad. Pour moins de lipides : sauce à part, n'en mets que la moitié (environ 5 g de lipides en moins).",
  s:["Repas acheté : rien à cuisiner.","Valeurs estimées pour une salade composée d'environ 400 g, sans dessert."]});
 
