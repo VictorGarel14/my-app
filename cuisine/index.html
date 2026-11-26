@@ -219,7 +219,7 @@ function qf(id,f){return f==null?1:(NUT[id]&&NUT[id][4]?f:1)}
 function mac(r,f){if(r.fx||f==null||f===1||!r.cb)return{k:r.k,P:r.P,G:r.G,L:r.L};var d=f-1;return{k:Math.max(0,r.k+d*r.cb.k),P:Math.max(0,r.P+d*r.cb.P),G:Math.max(0,r.G+d*r.cb.G),L:Math.max(0,r.L+d*r.cb.L)}}
 var KEY="vg-cuisine-v1",BKEY="vg-budget-v1",CORE=/[?&]core\b/.test(location.search);
 var DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
-var SLOTS=[["m","Petit-déj"],["d","Midi"],["s","Soir"]];
+var SLOTS=[["m","Petit-déj"],["d","Midi"],["c","Collation"],["s","Soir"]];
 var TAGS={recup:"Récup",avant:"Avant sortie",batch:"Batch",rapide:"Rapide",budget:"Petit budget"};
 var OVSVG='<svg viewBox="0 0 48 48" width="52" height="52"><rect x="3" y="3" width="42" height="42" rx="8" fill="#fff" stroke="#24124a" stroke-width="3"/><circle cx="24" cy="24" r="14" fill="none" stroke="#24124a" stroke-width="3"/><g fill="#ff2a93" stroke="#24124a" stroke-width="1.5"><path d="M24 24c0-6 2-9 6-9-1 4-3 7-6 9z"/><path d="M24 24c5 3 7 6 5 10-3-2-5-6-5-10z"/><path d="M24 24c-5 3-9 3-11 0 3-2 7-2 11 0z"/></g><circle cx="24" cy="24" r="2.5" fill="#24124a"/></svg>';
 var CKI={Pression:'<svg viewBox="0 0 40 40"><path d="M6 18h28v12a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#ff2a93" stroke="#24124a" stroke-width="2.5"/><path d="M4 18c2-6 8-9 16-9s14 3 16 9z" fill="#fff" stroke="#24124a" stroke-width="2.5"/><rect x="17" y="3" width="6" height="6" rx="2" fill="#e6f25a" stroke="#24124a" stroke-width="2"/></svg>',Rissoler:'<svg viewBox="0 0 40 40"><path d="M4 16h28a10 10 0 0 1-10 10H14A10 10 0 0 1 4 16z" fill="#24124a"/><path d="M32 18h6" stroke="#24124a" stroke-width="3" stroke-linecap="round"/><path d="M10 36c0-4 3-4 3-8 2 3 3 4 3 8M20 36c0-4 3-4 3-8 2 3 3 4 3 8" fill="#ff8a00" stroke="#24124a" stroke-width="1.5"/></svg>',Mijoter:'<svg viewBox="0 0 40 40"><path d="M6 16h28v14a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#6ff2cf" stroke="#24124a" stroke-width="2.5"/><circle cx="14" cy="10" r="2.5" fill="none" stroke="#24124a" stroke-width="2"/><circle cx="22" cy="6" r="2" fill="none" stroke="#24124a" stroke-width="2"/><circle cx="27" cy="11" r="2.5" fill="none" stroke="#24124a" stroke-width="2"/></svg>',Vapeur:'<svg viewBox="0 0 40 40"><path d="M10 34c0-6 6-6 6-12s-6-6-6-12M20 34c0-6 6-6 6-12s-6-6-6-12M30 34c0-6 6-6 6-12s-6-6-6-12" fill="none" stroke="#8b2fd9" stroke-width="3" stroke-linecap="round"/></svg>',"Réchauffer":'<svg viewBox="0 0 40 40"><rect x="15" y="4" width="10" height="24" rx="5" fill="#fff" stroke="#24124a" stroke-width="2.5"/><circle cx="20" cy="31" r="6" fill="#ff2a93" stroke="#24124a" stroke-width="2.5"/><path d="M20 28V14" stroke="#ff2a93" stroke-width="3"/></svg>'};
@@ -229,7 +229,7 @@ function stepsHtml(r,L){return '<h2>Préparation <span class="small mute" style=
 function utenHtml(r,U){return (U&&U.length?'<h2>Ustensiles</h2><div class="utens">'+U.map(function(x){return '<span>'+(/mandoline/i.test(x)?'🔪 ':'')+esc(x)+'</span>'}).join("")+'</div>':'')}
 function srcTag(r){if(r.pro)return '<span class="tt" style="background:#ff2a93">⚡ Prozis / AM</span>';return r.src?'<span class="tt">♪ '+esc(r.src.by)+'</span>':""}
 var root=document.getElementById("root");
-function defGrid(){var g=[];for(var i=0;i<7;i++)g.push(i<5?{m:true,d:false,s:true}:{m:true,d:true,s:true});return g}
+function defGrid(){var g=[];for(var i=0;i<7;i++)g.push(i<5?{m:true,d:false,c:true,s:true}:{m:true,d:true,c:true,s:true});return g}
 var S=null;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
 if(!S||!S.grid)S={grid:defGrid(),longRun:6,portion:1,snacks:5,budget:"",weeks:[],week:0,scope:"week",checked:{},priceOv:{},fav:[],excl:[]};
 // Produits tout prêts et ajouts perso (« ce que j'ai vraiment mangé ») : comptés dans les apports, pas dans les courses ni dans les portions du jour
@@ -402,7 +402,7 @@ function dayFactor(date){if(S.autoPortion!==false){var a=autoF(date);if(a)return
 // Portions automatiques : les repas faits maison couvrent la dépense du jour (moins collations, ravito, repas achetés ou pris dehors)
 function wkOf(date){for(var i=0;i<S.weeks.length;i++){var d=Math.round((new Date(date)-new Date(dateOf(i,0)))/864e5);if(d>=0&&d<7)return[i,d]}return null}
 function autoF(date){var p=wkOf(date);if(!p)return null;var w=S.weeks[p[0]],day=w.days[p[1]];if(!day)return null;var base=0,other=0,cb=0;
-SLOTS.forEach(function(sl){var k=sl[0],r=RB[day[k]];if(k==="d"&&S.fixL.indexOf(p[1])>=0){other+=RB.ext_salade.k;return}if(r){if(r.fx)other+=r.k;else{base+=r.k;cb+=(r.cb?r.cb.k:0)}}else if(!S.grid[p[1]][k])other+=700});
+SLOTS.forEach(function(sl){var k=sl[0],r=RB[day[k]];if(k==="d"&&S.fixL.indexOf(p[1])>=0){other+=RB.ext_salade.k;return}if(r){if(r.fx)other+=r.k;else{base+=r.k;cb+=(r.cb?r.cb.k:0)}}else if(!S.grid[p[1]][k]&&k!=="c")other+=700});
 if(base<200)return null;w.snacks.forEach(function(id){var r=RB[id];if(r)other+=r.k*(S.portion||1)/7});var fu=fuel(dayTrain(date));if(fu)other+=fu.carb*4;
 if(cb<120)return 1;var f=1+(dayBurn(date).tot-other-base)/cb;return Math.max(0.5,Math.min(2,Math.round(f*20)/20))}
 // Besoins quotidiens (g/kg de poids) selon la séance du jour : repères de nutrition du sport d'endurance
@@ -431,13 +431,13 @@ function fuelHtml(f){return '<div class="fuel"><div class="nh"><b>⚡ Pendant l\
 function nutriHtml(day,date,d){var n=dayNeed(date),g=dayGot(day,date,d);var rows=[["Calories","k","kcal","#ff2a93"],["Glucides","G","g","#ffb020"],["Protéines","P","g","#8b2fd9"],["Lipides","L","g","#13a874"]];
 return '<div class="nut"><div class="nh"><b>Apports du jour</b><span>'+Math.round(g.k/n.k*100)+' % couverts par tes repas</span></div>'+rows.map(function(x){var need=n[x[1]],got=g[x[1]],p=Math.min(100,got/need*100),cap=x[1]==="L"&&S.lowfat!==false,over=cap&&got>need*1.05;return '<div class="nr"><span class="nl">'+x[0]+'</span><span class="nb"><i style="width:'+p+'%;background:'+(over?'#ff3b5c':x[3])+'"></i></span><span class="nv"><b>'+Math.round(got)+'</b> / '+(cap?'max ':'')+Math.round(need)+' '+x[2]+(over?' ⚠️':'')+'</span></div>'}).join("")+(function(){var f=fuel(dayTrain(date)),rk=Math.max(0,Math.round(n.k-g.k)),rg=Math.max(0,Math.round(n.G-g.G));if(f){var fk=Math.min(rg,f.carb);return '<div class="nn">Il te reste ≈ '+rk+' kcal dont '+rg+' g de glucides : ton ravito pendant la séance en couvre ≈ '+fk+' g'+(rg>fk?', le reste en collation.':'.')+'</div>'}return '<div class="nn">Il te reste ≈ '+rk+' kcal dont '+rg+' g de glucides à trouver dans tes autres repas et collations.</div>'})()+'</div>'+(fuel(dayTrain(date))?fuelHtml(fuel(dayTrain(date))):'')}
 function slotWant(d,slot){var date=dateOf(GW,d),t=dayTrain(date);if(t&&t.type==="charge")return "avant";if(t){var nx=dayTrain(addD(date,1));var big=t.type==="longue"||t.type==="course";
-if(big&&slot==="m")return "avant";if((big||t.type==="qualite")&&slot!=="m")return "recup";if(nx&&(nx.type==="longue"||nx.type==="course")&&slot==="s")return "avant";return null}
+if(big&&slot==="m")return "avant";if((big||t.type==="qualite")&&slot!=="m")return "recup";if(nx&&(nx.type==="longue"||nx.type==="course")&&(slot==="s"||slot==="c"))return "avant";if(slot==="c"&&t.type!=="repos")return "recup";return null}
 var lr=S.longRun;if(lr<0)return null;var prev=(lr+6)%7;
 if(d===lr&&slot==="m")return "avant";if(d===prev&&slot==="s")return "avant";if(d===lr&&(slot==="d"||slot==="s"))return "recup";return null}
 // Overnight oats : 2 fois par semaine au maximum
 var MAXON=2,CURW=null;function isOver(r){return !!r&&/overnight/i.test(r.n)}
 function overCount(days,skip){return (days||[]).filter(function(day,i){return i!==skip&&day&&isOver(RB[day.m])}).length}
-function pickFor(d,slot,used){var type=slot==="m"?"pdj":"plat";var tag=slotWant(d,slot);var l=tag?pool(type,tag):[];if(!l.length)l=pool(type);
+function pickFor(d,slot,used){var type=slot==="m"?"pdj":slot==="c"?"snack":"plat";var tag=slotWant(d,slot);var l=tag?pool(type,tag):[];if(!l.length)l=pool(type);
 var dt0=dateOf(GW||0,d),tr0=dayTrain(dt0);if(tr0&&["qualite","longue","course","moyen","charge"].indexOf(tr0.type)>=0){var hc=l.filter(function(r){return r.G*4/r.k>=0.5});if(hc.length>=3)l=hc}
 if(slot==="m"&&overCount(CURW,d)>=MAXON){var l2=l.filter(function(r){return !isOver(r)});if(!l2.length)l2=pool(type).filter(function(r){return !isOver(r)});if(l2.length)l=l2}return pick(l,used)}
 function genWeek(wi,free){if(!free&&S.tpl&&S.tplAuto)return tplCopy();GW=wi==null?S.weeks.length:wi;var w={days:[],snacks:[]};CURW=w.days;var used=[],lastPdj=[];
@@ -454,6 +454,7 @@ if(!S.v4){S.v4=1;S.weeks=[]}
 if(!S.v3){S.v3=1;if(!S.avoid)S.avoid=["epinard","tofu","coriandre"];S.weeks=[]}
 if(!S.avoid){S.avoid=["epinard","tofu","coriandre"];S.weeks=[]}
 if(!S.v5){S.v5=1;["epinard","tofu","coriandre","brocoli","choufleur"].forEach(function(x){if(S.avoid.indexOf(x)<0)S.avoid.push(x)});S.weeks=[]}
+if(!S.v11){S.v11=1;S.grid.forEach(function(g){if(g.c===undefined)g.c=true});S.snacks=0}
 if(!S.kg)S.kg=70;if(!S.fixL)S.fixL=[2,3,4];
 if(!S.v10){S.v10=1;S.scope="2w"}
 if(!S.v9){S.v9=1;S.weeks=[]}
@@ -587,7 +588,7 @@ function startTimer(min){if(TIMER)clearInterval(TIMER.iv);TIMER={end:Date.now()+
 var OPS={
 week:function(i){S.week=i;save()},
 scope:function(sc){S.scope=sc;save()},
-swap:function(d,k){GW=S.week;var w=S.weeks[S.week];CURW=w.days;var cur=w.days[d][k];var used=[cur];w.days.forEach(function(day){if(k!=="m"){["d","s"].forEach(function(x){if(day[x])used.push(day[x])})}});w.days[d][k]=pickFor(d,k,used);save()},
+swap:function(d,k){GW=S.week;var w=S.weeks[S.week];CURW=w.days;var cur=w.days[d][k];var used=[cur];w.days.forEach(function(day){if(k!=="m"){(k==="c"?["c"]:["d","s"]).forEach(function(x){if(day[x])used.push(day[x])})}});w.days[d][k]=pickFor(d,k,used);save()},
 swapsn:function(i){var w=S.weeks[S.week];w.snacks[i]=pick(pool("snack"),w.snacks);save()},
 grid:function(d,k){S.grid[d][k]=!S.grid[d][k];normalize();save()},
 fixl:function(i){var j=S.fixL.indexOf(i);if(j>=0)S.fixL.splice(j,1);else{S.fixL.push(i);S.grid[i].d=false;normalize()}save()},
